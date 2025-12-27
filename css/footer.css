@@ -1,0 +1,129 @@
+.footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    background-color: #9a0162;
+    height: 40vh;
+    padding: 50px 0px;
+    color: white;
+}
+
+
+.cpy {
+    color: white;
+}
+
+p {
+    padding-top: 10px;
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    font-size: small;
+    font-weight: bold;
+}
+
+.icon {
+    padding-top: 30px;
+    display: flex;
+    gap: 40px;
+    
+}
+
+li a {
+    text-decoration: none;
+    color: white;
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    list-style: none;
+    font-size: small;
+   
+}
+
+li {
+
+    list-style: none;
+    gap: 50px;
+}
+
+ul {
+    gap: 50px;
+}
+
+
+
+h4 {
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    margin: 12px 0 8px;
+    padding: 0;
+    line-height: 1.5;
+
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+li {
+    margin: 8px 0;
+}
+
+.ppl li a {
+    color: white;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+li a:hover {
+    color: #ffd700;
+}
+
+.ppl ul  ,
+.product ul {
+    padding-top:2px;
+}
+
+
+.contact {
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    color: white;
+}
+
+
+.contact a {
+    text-decoration: none;
+    color: white;
+}
+
+.contact p {
+    margin: 5px 0;
+    font-size: 14px;
+    display: flex;
+
+}
+
+.contact hr {
+    border: none;
+    height: 1px;
+    background-color: white;
+    margin: 10px 0;
+}
+
+.contact .msgicon {
+    display: flex;
+    gap: 30px;
+    margin-top: 10px;
+    align-items: center;
+}
+
+.location p {
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    font-weight: bold;
+    gap: 8px;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: white;
+    padding: 8px 0;
+    margin: 0;
+}
+

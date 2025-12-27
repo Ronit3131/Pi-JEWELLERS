@@ -1,0 +1,38 @@
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 170px;
+  gap: 58px;
+  
+  width: 100%;
+  height: 100%;
+}
+
+
+
+.logoabt {
+  display: inline-block;
+}
+
+
+
+.abttext h2 {
+  font-size: 32px;
+  margin-bottom: 16px;
+   font-family: 'Roboto', sans-serif;
+  font-weight: 600;
+  max-width: 70%;
+}
+
+.abttext p {
+  margin-bottom: 16px;
+  font-size: 20px;
+  color: #303030;
+  max-width: 70%;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 400;
+}
+
+ 
+

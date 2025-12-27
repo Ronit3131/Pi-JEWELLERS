@@ -1,0 +1,66 @@
+ body {
+        font-family: 'Alice', serif;
+        background: #f7f7f7;
+        margin: 0;
+        padding: 0;
+    }
+    .cart-container {
+        max-width: 1000px;
+        margin: 50px auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+       
+    }
+    h2 {
+        font-family: 'Charm', sans-serif;
+        color: #9a0162;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 15px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+    th {
+        background: #f3f3f3;
+    }
+    img {
+        width: 80px;
+        border-radius: 8px;
+    }
+    .qty-input {
+        width: 50px;
+        padding: 5px;
+        text-align: center;
+    }
+    .btn {
+        padding: 7px 15px;
+        background: #9a0162;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .btn:hover {
+        background: #7a014a;
+    }
+    .total {
+        text-align: right;
+        font-size: 1.2rem;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+
+    .checkoutbtn{
+        background-color: #9a0162;
+        width: 100%;
+        padding: 10px;
+        border-radius: 5px;
+        color: white;
+    }

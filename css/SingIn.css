@@ -1,0 +1,129 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-image: url("../img/login.jpg");
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 80px;
+    background-repeat: no-repeat;
+}
+
+
+.formcon {
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 30px 35px;
+    border-radius: 15px;
+    max-width: 400px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 0.3s ease;
+    overflow: visible;
+    min-height: fit-content;
+}
+
+
+.heading h2 {
+    text-align: center;
+    color: rgba(139, 60, 0, 0.762);
+    font-weight: 600;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.error-msg {
+    display: block;
+    width: 90%;
+    margin: 10px auto 18px auto;
+    background: #ffeaea;
+    color: #d93025;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border-left: 5px solid #d93025;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.form form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.input {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.input input {
+    height: 45px;
+    width: 300px;
+    padding: 10px 14px;
+    font-size: 16px;
+    border: 1px solid #d3d3d3;
+    border-radius: 8px;
+    transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input input:focus {
+    border-color: #8B5C29;
+    box-shadow: 0 0 5px rgba(139, 92, 41, 0.3);
+    outline: none;
+}
+
+.submit-btn {
+    margin-top: 25px;
+    height: 45px;
+    font-size: 16px;
+    background-color: #8B5C29;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background-color: #6f471f;
+}
+
+.singup {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.singup a {
+    text-decoration: none;
+    color: #8B5C29;
+    font-weight: 600;
+}
+
+.singup a:hover {
+    color: #6f471f;
+    text-decoration: underline;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

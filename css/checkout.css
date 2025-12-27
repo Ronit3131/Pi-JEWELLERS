@@ -1,0 +1,118 @@
+/* checkout.css — Pi Jewellers */
+:root{
+  --brand: #9A0162;
+  --brand-dark: #7a014f;
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --radius: 12px;
+  --shadow: 0 8px 30px rgba(16,24,40,0.06);
+}
+
+/* reset basics */
+* { box-sizing: border-box; }
+html,body { height: 100%; margin: 0; font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; background: var(--bg); color: #0f1724; }
+
+/* page container */
+.checkout-wrap {
+  max-width: 980px;
+  margin: 32px auto;
+  padding: 20px;
+}
+
+/* white card */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(15,23,42,0.03);
+}
+
+/* headings */
+h2 { margin: 0 0 8px; font-size: 1.5rem; color: #0f1724; }
+h3 { margin: 18px 0 8px; font-size: 1.1rem; color: #0f1724; }
+
+/* meta / small text */
+.meta { color: var(--muted); margin-bottom: 14px; font-size: 0.95rem; }
+
+/* layout: two-column on wide screens */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+/* order summary (right column) */
+.summary {
+  background: linear-gradient(180deg,#fff,#fbfdff);
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid rgba(15,23,42,0.03);
+}
+.summary h4 { margin: 0 0 12px; font-size: 1rem; }
+.summary ul { list-style:none; padding:0; margin:0; max-height:360px; overflow:auto; }
+.summary li { padding: 8px 0; border-bottom: 1px dashed #f1f3f5; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+.summary .totals { margin-top:10px; font-size:1.05rem; font-weight:700; text-align:right; }
+
+/* form styles */
+.form-row { margin-bottom: 12px; }
+label { display:block; font-weight:600; margin-bottom:6px; color:#0f1724; font-size:0.95rem; }
+input[type="text"], input[type="email"], textarea, input[type="tel"], input[type="number"] {
+  width:100%;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #e6e9ee;
+  font-size:0.96rem;
+  background:#fff;
+  color:#0f1724;
+}
+textarea { min-height:90px; resize:vertical; }
+input:focus, textarea:focus { outline:none; box-shadow: 0 8px 20px rgba(154,1,98,0.06); border-color: var(--brand); }
+
+/* payment options */
+.pay-methods { margin-top:8px; display:flex; gap:10px; flex-direction:column; }
+.pay-methods label { font-weight:600; display:flex; align-items:center; gap:8px; cursor:pointer; }
+
+/* buttons */
+.btn {
+  display:inline-block;
+  padding:11px 16px;
+  border-radius:10px;
+  background: var(--brand);
+  color: #fff;
+  text-decoration: none;
+  font-weight:700;
+  border: none;
+  cursor: pointer;
+  transition: background .12s ease, transform .06s ease;
+}
+.btn:hover { background: var(--brand-dark); }
+.btn:active { transform: translateY(1px); }
+
+/* secondary */
+.btn-ghost {
+  background: transparent;
+  color: var(--brand);
+  border: 1px solid rgba(154,1,98,0.08);
+}
+
+/* small helper text */
+.hint { color: var(--muted); font-size:0.92rem; margin-top:6px; }
+
+/* responsive tweaks */
+@media (max-width:600px) {
+  .btn { width:100%; text-align:center; }
+}
+
+/* link style */
+a.inline-link { color: var(--brand); text-decoration: none; font-weight:600; }
+
+/* subtle utility classes */
+.mt-10 { margin-top:10px; }
+.mb-6 { margin-bottom:6px; }
+.center { text-align:center; }
