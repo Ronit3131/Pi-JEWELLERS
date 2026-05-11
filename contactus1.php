@@ -1,12 +1,8 @@
 <?php
-session_start();
+require(__DIR__ . "/includes/user_auth.php");
+
 include("includes/db.php");
 
-// ✅ Redirect if user is not logged in
-if (!isset($_SESSION['user_email'])) {
-    header("Location: signin1.php");
-    exit();
-}
 // Handle form submission
 $success = '';
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -18,6 +14,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $query = "INSERT INTO contact_messages (name, email, message, sent_on) VALUES ('$name', '$email', '$message', NOW())";
     if(mysqli_query($conn, $query)){
         $success = "Thank you! Your message has been sent.";
+        
+        // Send Acknowledgement Email
+        include_once("includes/mail_helper.php");
+        $subject = "We received your message - Pi Jewellers";
+        $body = "
+            <h2>Hello $name,</h2>
+            <p>Thank you for reaching out to Pi Jewellers. We have received your message and will get back to you shortly.</p>
+            <p><strong>Your Message:</strong><br><em>$message</em></p>
+            <br>
+            <p>Best Regards,<br>Pi Jewellers Team</p>
+        ";
+        send_pi_mail($email, $subject, $body);
     } else {
         $success = "Sorry! Something went wrong. Please try again.";
     }
@@ -35,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body>
 
-<!-- Navbar -->
+
 <?php include("includes/navbar.php"); ?>
 
 <main>

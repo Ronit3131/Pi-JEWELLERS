@@ -1,5 +1,15 @@
 <?php
 session_start();
+
+/* PREVENT CACHING OF LOGIN PAGE */
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
+
+if (isset($_SESSION['admin_id'])) {
+    header("Location: admindashboard.php");
+    exit();
+}
 include("../includes/db.php"); 
 
 $error = '';
@@ -22,8 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $admin = $res->fetch_assoc();
 
                 if (password_verify($password, $admin['password'])) {
+                    session_regenerate_id(true);
                     $_SESSION['admin_email'] = $admin['email'];
                     $_SESSION['admin_id'] = $admin['id'];
+                    $_SESSION['admin_user_agent'] = $_SERVER['HTTP_USER_AGENT'];
 
                     header("Location: admindashboard.php");
                     exit();
@@ -71,5 +83,13 @@ input[type="submit"] { margin-top:15px; width:100%; background:#9A0162; color:#f
         <input type="submit" value="Sign In">
     </form>
 </div>
+<script>
+    // Force reload on back button to avoid cached login page when already logged in
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+</script>
 </body>
 </html>

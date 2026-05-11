@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once('admin_auth.php');
 include(__DIR__ . "/../includes/db.php");
 
 // admin only (kept your existing redirect filename)
@@ -93,19 +93,17 @@ if (isset($_POST['update'])) {
         $image_db = mysqli_real_escape_string($conn, $new_image_name);
 
         // update query
-        $sql = "
-            UPDATE products SET
-                name = '$name_db',
-                price = $price_db,
-                price_per_carat = $ppc_db,
-                image = '$image_db',
-                carat = $carat_db,
-                cut = '$cut_db',
-                color = '$color_db',
-                clarity = '$clarity_db',
-                dimensions = '$dimensions_db'
-            WHERE id = $id AND category = 'diamond'
-        ";
+       $sql = "
+UPDATE products SET
+name = '$name_db',
+image = '$image_db',
+carat = $carat_db,
+cut = '$cut_db',
+color = '$color_db',
+clarity = '$clarity_db',
+dimensions = '$dimensions_db'
+WHERE id = $id AND category = 'diamond'
+";
 
         if (!mysqli_query($conn, $sql)) {
             $errors[] = "Database error: " . mysqli_error($conn);
@@ -143,6 +141,22 @@ function resolve_admin_image_src($imageName) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<a href="managedimond.php" 
+style="
+display:inline-block;
+margin-bottom:15px;
+padding:8px 14px;
+background:#9A0162;
+color:white;
+text-decoration:none;
+border-radius:6px;
+font-size:14px;
+"
+onmouseover="this.style.background='#7a014f'"
+onmouseout="this.style.background='#9A0162'"
+>
+← Back to Manage
+</a>
 <title>Edit Diamond Product</title>
 <style>
 body { font-family: sans-serif; padding: 20px; background:#f7f7f7; }
@@ -175,12 +189,7 @@ label { font-weight:600; display:block; margin-top:8px; }
     <label for="carat">Carat (ct)</label>
     <input id="carat" type="number" name="carat" step="0.001" min="0.001" value="<?php echo number_format((float)$product['carat'], 3, '.', ''); ?>" required>
 
-    <label for="price_per_ct">Price per ct (₹) — optional</label>
-    <input id="price_per_ct" type="number" name="price_per_ct" step="0.01" value="<?php echo htmlspecialchars($product['price_per_carat'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-
-    <label for="price">Price (₹) — optional (final price)</label>
-    <input id="price" type="number" name="price" step="0.01" value="<?php echo htmlspecialchars($product['price'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-
+   
     <label for="cut">Cut</label>
     <select id="cut" name="cut" required>
         <?php foreach ($cuts as $c): $sel = ((string)($product['cut'] ?? '') === (string)$c) ? 'selected' : ''; ?>

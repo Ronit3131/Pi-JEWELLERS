@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once('admin_auth.php');
 include(__DIR__ . "/../includes/db.php");
 
 // Restrict access to admin only
@@ -89,8 +89,10 @@ if (isset($_POST['add'])) {
             // insert into DB — price is always a quoted value (not NULL)
             $price_sql = "'" . mysqli_real_escape_string($conn, $price_value) . "'";
 
-            $sql = "INSERT INTO products (name, price, price_per_carat, image, category, carat, cut, color, clarity, dimensions)
-                    VALUES ('$name_db', $price_sql, $ppc_db, '$image_db', 'diamond', $carat_db, '$cut_db', '$color_db', '$clarity_db', '$dimensions_db')";
+           $sql = "INSERT INTO products 
+(name,image,category,carat,cut,color,clarity,dimensions)
+VALUES 
+('$name_db','$image_db','diamond',$carat_db,'$cut_db','$color_db','$clarity_db','$dimensions_db')";
 
             if (!mysqli_query($conn, $sql)) {
                 $errors[] = "Database error: " . mysqli_error($conn);
@@ -109,6 +111,22 @@ if (isset($_POST['add'])) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<a href="managedimond.php" 
+style="
+display:inline-block;
+margin-bottom:15px;
+padding:8px 14px;
+background:#9A0162;
+color:white;
+text-decoration:none;
+border-radius:6px;
+font-size:14px;
+"
+onmouseover="this.style.background='#7a014f'"
+onmouseout="this.style.background='#9A0162'"
+>
+← Back to Manage
+</a>
 <title>Add Diamond Product</title>
 <style>
 /* same styling as before */
@@ -142,11 +160,7 @@ button:hover { background:#7a014f; }
         <label for="carat">Carat (ct)</label>
         <input id="carat" name="carat" type="number" step="0.001" min="0.001" required value="<?php echo isset($carat) ? htmlspecialchars($carat, ENT_QUOTES, 'UTF-8') : ''; ?>">
 
-        <label for="price_per_ct">Price per ct (₹) — optional</label>
-        <input id="price_per_ct" name="price_per_ct" type="number" step="0.01" value="<?php echo isset($price_per_ct) ? htmlspecialchars($price_per_ct, ENT_QUOTES, 'UTF-8') : ''; ?>">
-
-        <label for="price">Price (₹) — optional (final price)</label>
-        <input id="price" name="price" type="number" step="0.01" value="<?php echo isset($price) ? htmlspecialchars($price, ENT_QUOTES, 'UTF-8') : ''; ?>">
+       
 
         <label for="cut">Cut</label>
         <select id="cut" name="cut" required>

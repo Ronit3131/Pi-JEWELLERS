@@ -1,0 +1,60 @@
+.orders-wrap{
+max-width:1000px;
+margin:40px auto;
+padding:20px;
+background:#fff;
+border-radius:10px;
+}
+
+.orders-wrap h2{
+margin-bottom:20px;
+}
+
+.orders-table{
+width:100%;
+border-collapse:collapse;
+}
+
+.orders-table th,
+.orders-table td{
+padding:12px;
+border-bottom:1px solid #eee;
+text-align:center;
+}
+
+.orders-table th{
+background:#f8f8f8;
+}
+
+.view-btn{
+background:#9A0162;
+color:#fff;
+padding:6px 12px;
+border-radius:6px;
+text-decoration:none;
+}
+
+.shop-btn{
+display:inline-block;
+margin-top:15px;
+background:#9A0162;
+color:#fff;
+padding:10px 15px;
+border-radius:6px;
+text-decoration:none;
+}
+
+.paid{
+color:green;
+font-weight:bold;
+}
+
+.pending{
+color:orange;
+font-weight:bold;
+}
+
+.cod{
+color:#555;
+font-weight:bold;
+}

@@ -1,16 +1,39 @@
 <?php
-session_start();
-include("includes/db.php"); // Database connection
+require(__DIR__ . "/includes/user_auth.php");
 
-// ✅ Redirect if user is not logged in
-if (!isset($_SESSION['user_email'])) {
-    header("Location: signin1.php");
-    exit();
-}
+include("includes/db.php");
 
-// Fetch Gold products from DB (expects columns: id, name, price, image, karat, grams)
+// Include live pricing system
+include("includes/pricing.php");
+
+// Fetch Gold products
 $query = "SELECT * FROM products WHERE category='gold'";
 $result = mysqli_query($conn, $query);
+
+
+// Helper to resolve image path
+function resolve_public_image_src($imageName) {
+
+    $imageName = basename($imageName);
+
+    $docRoot = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/img/' . $imageName;
+    if ($imageName && file_exists($docRoot)) {
+        return '/img/' . rawurlencode($imageName);
+    }
+
+    $upOne = __DIR__ . '/../img/' . $imageName;
+    if ($imageName && file_exists($upOne)) {
+        return '../img/' . rawurlencode($imageName);
+    }
+
+    $local = __DIR__ . '/img/' . $imageName;
+    if ($imageName && file_exists($local)) {
+        return 'img/' . rawurlencode($imageName);
+    }
+
+    return '/img/placeholder.jpg';
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -19,6 +42,7 @@ $result = mysqli_query($conn, $query);
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gold Collection</title>
+
 <link rel="stylesheet" href="css/navbar.css">
 <link rel="stylesheet" href="css/footer.css">
 <link rel="stylesheet" href="css/gold.css?v=<?php echo time(); ?>">
@@ -37,47 +61,51 @@ $result = mysqli_query($conn, $query);
     <div class="goldd">
         <?php if($result && mysqli_num_rows($result) > 0): ?>
             <?php while($row = mysqli_fetch_assoc($result)): 
-                // Safe fields and fallback defaults
+
                 $id = (int) $row['id'];
                 $name = htmlspecialchars($row['name'] ?? 'Unnamed', ENT_QUOTES, 'UTF-8');
-                $price = isset($row['price']) ? number_format((float)$row['price'], 2) : '0.00';
                 $image = htmlspecialchars($row['image'] ?? 'placeholder.jpg', ENT_QUOTES, 'UTF-8');
 
-                // karat and grams might be null if DB not updated; provide sensible defaults
-                $karat = isset($row['karat']) && in_array((int)$row['karat'], [10,14,18,22,24]) ? (int)$row['karat'] : 24;
+                // Get karat and grams safely
+                $karat = isset($row['karat']) ? (int)$row['karat'] : 24;
                 $grams = isset($row['grams']) ? (float)$row['grams'] : 0.0;
 
-                // calculate purity and pure gold grams
-                $purityFraction = $karat / 24.0; // e.g., 22/24
+                // LIVE PRICE CALCULATION (Correct Place)
+                $unit_price = getGoldLivePrice($conn, $grams, $karat);
+                $price = number_format($unit_price, 2);
+
+                // Calculate purity
+                $purityFraction = $karat / 24.0;
                 $pureGrams = $grams * $purityFraction;
             ?>
                 <div class="productgld">
                     <img src="img/<?php echo $image; ?>" class="gldimg" alt="<?php echo $name; ?>">
+
                     <center>
                         <h2 class="gldname"><?php echo $name; ?></h2>
 
-                        <!-- Price -->
+                        <!-- Live Price -->
                         <p class="gldprice">₹<?php echo $price; ?></p>
 
-                        <!-- Karat and weight info -->
                         <p class="gldmeta">
                             <strong>Karat:</strong> <?php echo $karat; ?>K
                             &nbsp;|&nbsp;
                             <strong>Weight:</strong> <?php echo number_format($grams, 3); ?> g
                         </p>
 
-                        <!-- Pure gold grams (rounded to 3 decimals) -->
                         <p class="gldpure">
                             <strong>Pure gold:</strong> <?php echo number_format($pureGrams, 3); ?> g
                         </p>
 
-                        <!-- Buy form (passes karat & grams to cart.php) -->
-                        <form method="POST" action="cart.php">
+                        <form method="POST" action="cart.php" style="display:inline-block; margin-right:5px;">
                             <input type="hidden" name="product_id" value="<?php echo $id; ?>">
                             <input type="hidden" name="karat" value="<?php echo $karat; ?>">
                             <input type="hidden" name="grams" value="<?php echo number_format($grams, 3, '.', ''); ?>">
                             <button type="submit" class="gldbtn">Buy Now</button>
                         </form>
+                        <button class="gldbtn" style="background:#fff;color:#9A0162;border:1px solid #9A0162;display:inline-block;padding:10px 15px;" onclick="toggleWishlist(<?php echo $id; ?>, this)">
+                            <i class="fas fa-heart"></i>
+                        </button>
                     </center>
                 </div>
             <?php endwhile; ?>
@@ -89,6 +117,29 @@ $result = mysqli_query($conn, $query);
 
 <?php include("includes/footer.html"); ?>
 <script src="js/include.js"></script>
+
+<script>
+function toggleWishlist(productId, btn) {
+    fetch("wishlist_action.php",{
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:`action=add&product_id=${productId}`
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        if(data.status=='added'){
+            btn.style.background = '#9A0162';
+            btn.style.color = '#fff';
+        } else if(data.status=='removed'){
+            btn.style.background = '#fff';
+            btn.style.color = '#9A0162';
+        } else {
+            alert(data.message || 'Please log in to add to wishlist');
+        }
+    })
+    .catch(err => console.error(err));
+}
+</script>
 
 </body>
 </html>

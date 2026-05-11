@@ -1,7 +1,8 @@
 <?php
-session_start();
+require_once('admin_auth.php');
 include(__DIR__ . "/../includes/db.php");
-if (!isset($_SESSION['admin_email'])) { header("Location: adminsignin.php"); exit(); }
+if (!isset($_SESSION['admin_email'])) { header("Location: adminsignin.php"); 
+exit(); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_order'])) {
     $order_id = intval($_POST['order_id']);

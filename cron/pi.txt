@@ -1,0 +1,3 @@
+# Here is my gold API Key for the website == goldapi-agk42f19mm0pjhd0-io
+# Here is my gold API Key website thet i used forthe API KEY == https://www.goldapi.io/dashboard
+#used this for keep user login and check login and do not logout from the bowser bacj button == require(__DIR__ . "/includes/auth.php");

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once('admin_auth.php');
 include(__DIR__ . "/../includes/db.php");
 
 if (!isset($_SESSION['admin_email'])) {
@@ -24,6 +24,22 @@ $result = mysqli_query($conn, $query);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<a href="admindashboard.php" 
+style="
+display:inline-block;
+margin-bottom:15px;
+padding:8px 14px;
+background:#9A0162;
+color:white;
+text-decoration:none;
+border-radius:6px;
+font-size:14px;
+"
+onmouseover="this.style.background='#7a014f'"
+onmouseout="this.style.background='#9A0162'"
+>
+← Back to Dashboard
+</a>
 <title>Manage Contacts - Pi Jewellers Admin</title>
 <style>
 body {

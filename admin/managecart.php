@@ -1,6 +1,7 @@
 <?php
-session_start();
+require_once('admin_auth.php');
 include(__DIR__ . "/../includes/db.php");
+include(__DIR__ . "/../includes/pricing.php");
 
 if (!isset($_SESSION['admin_email'])) {
     header("Location: adminsignin.php");
@@ -15,7 +16,7 @@ if (isset($_GET['delete_id'])) {
     exit();
 }
 
-$query = "SELECT c.id, u.FirstName, u.LastName, p.name AS product_name, p.category, p.price, c.quantity
+$query = "SELECT c.id, u.FirstName, u.LastName, c.quantity, p.*
           FROM cart c
           JOIN users u ON c.user_id = u.id
           JOIN products p ON c.product_id = p.id
@@ -84,6 +85,7 @@ table th {
                 <th>ID</th>
                 <th>User</th>
                 <th>Product</th>
+                <th>Image</th>
                 <th>Category</th>
                 <th>Price (₹)</th>
                 <th>Quantity</th>
@@ -92,13 +94,40 @@ table th {
         </thead>
         <tbody>
             <?php if(mysqli_num_rows($result) > 0): ?>
-                <?php while($row = mysqli_fetch_assoc($result)): ?>
+                <?php while($row = mysqli_fetch_assoc($result)): 
+                    $price = 0;
+                    if(isset($row['price'])) $price = $row['price'];
+                    
+                    if($row['category']=="gold"){
+                        if (function_exists('getGoldLivePrice')) {
+                            $price = getGoldLivePrice($conn,$row['grams'],$row['karat']);
+                        }
+                    } elseif($row['category']=="platinum"){
+                        if (function_exists('getPlatinumLivePrice')) {
+                            $price = getPlatinumLivePrice($conn,$row['grams'],$row['purity']);
+                        }
+                    } elseif($row['category']=="diamond"){
+                        $ppc = 0;
+                        $rateQ = $conn->prepare("SELECT price_per_carat FROM diamond_rates WHERE cut=? AND color=? AND clarity=? LIMIT 1");
+                        if($rateQ){
+                            $rateQ->bind_param("sss",$row['cut'],$row['color'],$row['clarity']);
+                            $rateQ->execute();
+                            $res = $rateQ->get_result();
+                            if($res->num_rows > 0) $ppc = (float)$res->fetch_assoc()['price_per_carat'];
+                        }
+                        $price = (isset($row['carat']) ? $row['carat'] : 0) * $ppc;
+                    }
+                ?>
                 <tr>
                     <td><?php echo $row['id']; ?></td>
                     <td><?php echo $row['FirstName'] . ' ' . $row['LastName']; ?></td>
-                    <td><?php echo $row['product_name']; ?></td>
+                    <td><?php echo isset($row['name']) ? $row['name'] : $row['product_name']; ?></td>
+                    <td>
+                        <?php $img = !empty($row['image']) ? $row['image'] : 'placeholder.jpg'; ?>
+                        <img src="../img/<?php echo htmlspecialchars($img); ?>" width="50" height="50" style="object-fit:cover; border-radius:4px;" alt="Product">
+                    </td>
                     <td><?php echo ucfirst($row['category']); ?></td>
-                    <td>₹<?php echo $row['price']; ?></td>
+                    <td>₹<?php echo number_format($price, 2); ?></td>
                     <td><?php echo $row['quantity']; ?></td>
                     <td>
                         <a href="managecart.php?delete_id=<?php echo $row['id']; ?>" class="btn" onclick="return confirm('Are you sure you want to remove this item?');">Delete</a>
@@ -106,7 +135,7 @@ table th {
                 </tr>
                 <?php endwhile; ?>
             <?php else: ?>
-                <tr><td colspan="7">No items in cart.</td></tr>
+                <tr><td colspan="8">No items in cart.</td></tr>
             <?php endif; ?>
         </tbody>
     </table>

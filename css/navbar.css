@@ -1,50 +1,51 @@
- *{
-    padding: 0;
-    margin: 0;
-    
+ * {
+     padding: 0;
+     margin: 0;
+
  }
 
 
-.logo{
-    display: flex;
-    align-items: center;
-    padding-left: 40px;
-}
- 
- nav{
-      background-color: #F2E9E9;
-    display: flex;
-    justify-content: space-between;
-    height: 15vh;
+ .logo {
+     display: flex;
+     align-items: center;
+     padding-left: 40px;
+ }
+
+ nav {
+     background-color: #F2E9E9;
+     display: flex;
+     justify-content: space-between;
+     height: 15vh;
  }
 
 
 
- nav ul{
-    display: flex;
-    align-items: center;
+ nav ul {
+     display: flex;
+     align-items: center;
  }
- nav ul li{
-    display: inline-block;
-    align-items: center;
-    
-    margin:  15px;
-    font-size: 30px;
- } 
 
- nav ul li a{
-    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-    
-}
+ nav ul li {
+     display: inline-block;
+     align-items: center;
 
-nav ul li a:hover{
-      color: #9A0162;
-      background-color: #e6dcdc;
+     margin: 15px;
+     font-size: 30px;
+ }
 
-}
- 
+ nav ul li a {
+     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+     text-decoration: none;
+     cursor: pointer;
+
+ }
+
+ nav ul li a:hover {
+     color: #9A0162;
+     background-color: #e6dcdc;
+
+ }
+
  .icon-only-logout {
      background: none;
      border: none;
@@ -57,14 +58,14 @@ nav ul li a:hover{
      color: #c0392b;
  }
 
- 
 
 
- .nev{
+
+ .nev {
      font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-    text-decoration: none;
-    color: rgb(52, 52, 52);
-    cursor: pointer;
+     text-decoration: none;
+     color: rgb(52, 52, 52);
+     cursor: pointer;
      font-size: 30px;
      font-weight: 470;
  }

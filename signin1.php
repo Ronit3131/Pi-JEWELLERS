@@ -1,8 +1,19 @@
 <?php
 session_start();
+
+/* PREVENT CACHING OF LOGIN PAGE */
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
+
+if (isset($_SESSION['user_id'])) {
+    header("Location: index1.php");
+    exit();
+}
 include("includes/db.php");
 
 $error = "";
+
 
 // Check if form submitted
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -17,8 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $user = mysqli_fetch_assoc($result);
 
         if (password_verify($password, $user['password'])) {
-            $_SESSION['user_email'] = $user['email'];
+            session_regenerate_id(true); // secure session id
+            $_SESSION['user_email'] = $user['email']; // keeping for backward compatibility if any
+            $_SESSION['email'] = $user['email'];
             $_SESSION['user_id'] = $user['id'];
+            $_SESSION['name'] = trim($user['FirstName'] . ' ' . $user['LastName']);
+            $_SESSION['user_agent'] = $_SERVER['HTTP_USER_AGENT'];
             header("Location: index1.php");
             exit();
         } else {
@@ -65,5 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </div>
 </div>
 
+<script>
+    // Force reload on back button to avoid cached login page when already logged in
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+</script>
 </body>
 </html>

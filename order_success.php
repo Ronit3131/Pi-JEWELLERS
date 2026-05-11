@@ -1,299 +1,346 @@
 <?php
-session_start();
+require(__DIR__ . "/includes/user_auth.php");
 include("includes/db.php");
 
-// require logged-in user
-if (!isset($_SESSION['user_email'])) {
-    header("Location: signin1.php");
-    exit();
-}
-
 $order_id = intval($_GET['order_id'] ?? 0);
-$method = $_GET['method'] ?? '';
 
 if (!$order_id) {
-    echo "Invalid order.";
+    die("Invalid order.");
+}
+
+$orderQuery = mysqli_query($conn,"
+SELECT * FROM orders 
+WHERE id = $order_id 
+LIMIT 1
+");
+
+if(!$orderQuery){
+    die("SQL Error: " . mysqli_error($conn));
+}
+
+if(mysqli_num_rows($orderQuery) == 0){
+    echo "<h2>Order not found (ID: $order_id)</h2>";
     exit();
 }
 
-// fetch order
-$res = mysqli_query($conn, "SELECT * FROM orders WHERE id=$order_id LIMIT 1");
-if (!$res || mysqli_num_rows($res) === 0) {
-    echo "Order not found";
-    exit();
-}
-$order = mysqli_fetch_assoc($res);
+$order = mysqli_fetch_assoc($orderQuery);
+
+$order_items = mysqli_query($conn,"
+SELECT oi.*, p.image
+FROM order_items oi
+LEFT JOIN products p ON oi.product_id = p.id
+WHERE oi.order_id = $order_id
+");
 ?>
-<!doctype html>
+
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<title>Order #<?php echo htmlspecialchars($order_id); ?></title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Success</title>
+
+<link rel="stylesheet" href="css/navbar.css">
+<link rel="stylesheet" href="css/footer.css">
+
 <style>
-body { font-family: Arial, sans-serif; background:#f4f4f4; margin:0; padding:0; }
-main { max-width:800px; margin:30px auto; background:#fff; padding:20px; border-radius:10px; }
-.btn { display:inline-block; padding:10px 15px; background:#9A0162; color:#fff; text-decoration:none; border-radius:8px; margin-top:15px; }
-.info { background:#f8f9fb; padding:12px; border-radius:6px; border:1px solid #eef2f7; }
-/* Order success page — Pi Jewellers style */
-:root{
-  --brand:#9A0162;
-  --brand-dark:#7a014f;
-  --accent:#007bff;
-  --bg:#f4f6f8;
-  --card:#ffffff;
-  --muted:#6b7280;
-  --radius:10px;
-  --shadow: 0 6px 20px rgba(16,24,40,0.06);
-}
 
-/* page reset */
-*{box-sizing:border-box}
-html,body{height:100%}
 body{
-  margin:0;
-  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-  background:var(--bg);
-  color:#111827;
-  -webkit-font-smoothing:antialiased;
-  -moz-osx-font-smoothing:grayscale;
-  line-height:1.45;
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
 }
 
-/* wrapper */
 main{
-  max-width:980px;
-  margin:34px auto;
-  background:var(--card);
-  border-radius:var(--radius);
-  padding:28px;
-  box-shadow:var(--shadow);
-  border: 1px solid rgba(15,23,42,0.03);
+max-width:900px;
+margin:40px auto;
+background:white;
+padding:25px;
+border-radius:10px;
 }
 
-/* header */
-h2{
-  margin:0 0 8px 0;
-  font-size:1.6rem;
-  color:#0f1724;
-  letter-spacing:0.2px;
-}
-.meta{
-  color:var(--muted);
-  margin:6px 0 18px 0;
-  font-size:0.98rem;
+.success{
+background:#e8f5e9;
+color:#2e7d32;
+padding:12px;
+border-radius:6px;
+margin-bottom:20px;
+font-weight:bold;
 }
 
-/* Info card */
-.info, .warning {
-  padding:14px 16px;
-  border-radius:8px;
-  margin:12px 0;
-  font-size:0.98rem;
-}
-.info{
-  background: #fbfdff;
-  border:1px solid #eef5fb;
-  color:#0f1724;
-}
-.warning{
-  background:#fff6f6;
-  border:1px solid #f6d0cc;
-  color:#7a1a12;
+.order-product{
+display:flex;
+gap:15px;
+padding:15px 0;
+border-bottom:1px solid #eee;
+align-items:center;
 }
 
-/* Bank details box */
-.bank-box{
-  display:block;
-  padding:14px;
-  border-radius:8px;
-  background:linear-gradient(180deg,#ffffff,#fbfbfd);
-  border:1px solid rgba(15,23,42,0.03);
-  margin-bottom:12px;
-  color:#111827;
-  font-weight:500;
+.product-img{
+width:90px;
+height:90px;
+object-fit:cover;
+border-radius:8px;
+border:1px solid #ddd;
 }
 
-/* Form elements */
-form{ margin-top:8px }
-label{
-  display:block;
-  font-weight:600;
-  margin-top:10px;
-  margin-bottom:6px;
-  color:#111827;
-  font-size:0.95rem;
-}
-input[type="text"],
-input[type="email"],
-input[type="tel"],
-input[type="number"],
-textarea,
-input[type="file"]{
-  width:100%;
-  padding:10px 12px;
-  border-radius:8px;
-  border:1px solid #e6e9ee;
-  background:#fff;
-  font-size:0.96rem;
-  color:#0f1724;
-  transition:box-shadow .12s ease, border-color .12s ease;
-}
-textarea{ min-height:90px; resize:vertical; }
-input:focus, textarea:focus{
-  outline:none;
-  box-shadow:0 6px 18px rgba(154,1,98,0.06);
-  border-color:var(--brand);
+.total-box{
+font-size:20px;
+font-weight:bold;
+margin-top:20px;
 }
 
-/* Buttons */
-.btn {
-  display:inline-block;
-  padding:10px 14px;
-  border-radius:10px;
-  color:#fff;
-  text-decoration:none;
-  font-weight:700;
-  letter-spacing:0.2px;
-  border:none;
-  cursor:pointer;
-  font-size:1rem;
-  transition:transform .06s ease, box-shadow .06s ease;
-}
-.btn:active{ transform:translateY(1px) }
-
-.btn-primary{
-  background:var(--brand);
-  box-shadow: 0 6px 18px rgba(154,1,98,0.12);
-}
-.btn-primary:hover{ background:var(--brand-dark) }
-
-.btn-ghost{
-  background:transparent;
-  color:var(--accent);
-  border:1px solid rgba(0,123,255,0.08);
+.btn{
+background:#9A0162;
+color:white;
+padding:10px 15px;
+border-radius:6px;
+text-decoration:none;
+display:inline-block;
+margin-top:20px;
+border:none;
+cursor:pointer;
 }
 
-/* Continue/shopping link */
-.inline-link{
-  color:var(--brand);
-  font-weight:600;
-  text-decoration:none;
+.tracking-box{
+background:#fff;
+padding:25px;
+border-radius:12px;
+margin-top:25px;
+border:1px solid #eee;
+position:relative;
 }
 
-/* responsive grid for two-column areas */
-.grid-2{
-  display:grid;
-  grid-template-columns: 320px 1fr;
-  gap:22px;
-  align-items:start;
-}
-@media (max-width:820px){
-  .grid-2{ grid-template-columns: 1fr; }
-  .qr-img{ width:220px; height:220px; margin:0 auto; display:block; }
+.tracking-box::before{
+content:"";
+position:absolute;
+top:65px;
+left:8%;
+width:84%;
+height:4px;
+background:#ddd;
 }
 
-/* QR image */
+.step{
+display:inline-block;
+width:24%;
+text-align:center;
+position:relative;
+z-index:1;
+}
+
+.circle{
+width:35px;
+height:35px;
+border-radius:50%;
+background:#ccc;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+margin:auto;
+font-weight:bold;
+}
+
+.step.active .circle{
+background:#9A0162;
+}
+
+.label{
+margin-top:10px;
+font-size:14px;
+}
+
+.label small{
+color:#777;
+font-size:12px;
+}
+
+/* POPUP */
+.modal{
+display:none;
+position:fixed;
+z-index:999;
+left:0;
+top:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+}
+
+.modal-content{
+background:#fff;
+margin:5% auto;
+padding:20px;
+width:90%;
+max-width:600px;
+border-radius:10px;
+position:relative;
+}
+
+.close-btn{
+position:absolute;
+right:15px;
+top:10px;
+font-size:22px;
+cursor:pointer;
+}
+
+.payment-box{
+background:#f8f9fb;
+padding:15px;
+border-radius:8px;
+margin-top:20px;
+border:1px solid #eee;
+}
+
 .qr-img{
-  width:300px;
-  height:300px;
-  object-fit:contain;
-  background:#fff;
-  border-radius:8px;
-  border:1px solid #eef2f7;
-  padding:10px;
-  display:block;
+width:200px;
+margin-top:10px;
+border-radius:8px;
 }
-
-/* small helper text */
-.hint{
-  color:var(--muted);
-  font-size:0.92rem;
-  margin-top:8px;
-}
-
-/* footer small note */
-.order-note{
-  margin-top:18px;
-  font-size:0.95rem;
-  color:var(--muted);
-}
-
-/* table-like details */
-.details-row{
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-top:10px;
-}
-.detail{
-  background:#fafafa;
-  border:1px solid #f1f3f5;
-  padding:10px 12px;
-  border-radius:8px;
-  font-weight:600;
-  color:#0f1724;
-}
-
-/* utility */
-.mb-8{ margin-bottom:8px; }
-.mt-10{ margin-top:10px; }
-.center{ text-align:center; }
 
 </style>
 </head>
+
 <body>
 
 <?php include("includes/navbar.php"); ?>
 
 <main>
-    <h2>Order placed — #<?php echo htmlspecialchars($order_id); ?></h2>
-    <p><strong>Amount:</strong> ₹<?php echo number_format($order['total'], 2); ?></p>
 
-    <?php if ($method === 'COD'): ?>
+<div class="success">
+✔ Order placed successfully!
+</div>
 
-        <h3>Cash on Delivery</h3>
-        <p class="info">
-            Your order has been placed with Cash on Delivery.<br>
-            We will call you at <strong><?php echo htmlspecialchars($order['phone']); ?></strong> for confirmation.
-        </p>
+<h2>Order Confirmed</h2>
 
-    <?php elseif ($method === 'NETBANK'): ?>
+<p><strong>Total Paid:</strong> ₹<?php echo number_format($order['total'] ?? 0,2); ?></p>
 
-        <h3>Net Banking / Bank Transfer</h3>
-        <p>Please transfer the exact amount to the bank details below:</p>
+<h3>Order Items</h3>
 
-        <div class="info">
-            <strong>Account Name:</strong> PI Jewellers<br>
-            <strong>Account Number:</strong> 02440100022482<br>
-            <strong>IFSC:</strong> BARB0KHERGA<br>
-            <strong>Bank:</strong> Bank of Baroda
-        </div>
+<?php while($item = mysqli_fetch_assoc($order_items)): 
+$image = !empty($item['image']) ? $item['image'] : "placeholder.jpg";
+$unit = ($item['quantity'] > 0) ? ($item['subtotal'] / $item['quantity']) : 0;
+?>
 
-        <h4 style="margin-top:20px;">Confirm Payment</h4>
-        <form method="POST" action="confirm_payment.php" enctype="multipart/form-data">
-            <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
+<div class="order-product">
+<img src="img/<?php echo htmlspecialchars($image); ?>" class="product-img">
+<div>
+<strong><?php echo htmlspecialchars($item['name']); ?></strong><br>
+Qty: <?php echo $item['quantity']; ?><br>
+Price: ₹<?php echo number_format($unit,2); ?><br>
+Subtotal: ₹<?php echo number_format($item['subtotal'],2); ?>
+</div>
+</div>
 
-            <label>Transaction / Reference ID</label>
-            <input type="text" name="txn_id" style="width:100%;padding:8px;margin:8px 0;border:1px solid #ddd;border-radius:6px;">
+<?php endwhile; ?>
 
-            <label>Upload Screenshot (optional)</label>
-            <input type="file" name="receipt" accept="image/*,application/pdf" style="margin:8px 0;">
+<div class="total-box">
+Total Paid: ₹<?php echo number_format($order['total'] ?? 0,2); ?>
+</div>
 
-            <button type="submit" name="confirm_payment" class="btn">Submit for Verification</button>
-        </form>
+<!-- 🔥 TRACK BUTTON -->
+<button onclick="openTracking()" class="btn">Track Order</button>
 
-    <?php else: ?>
+<?php
+// ✅ TRACKING VARIABLES (GLOBAL FOR POPUP)
 
-        <p>Invalid payment option selected.</p>
+$orderDate = strtotime($order['created_at'] ?? date("Y-m-d"));
+$expectedDate = date("d M Y", strtotime("+7 days", $orderDate));
 
-    <?php endif; ?>
+$status = strtolower(trim($order['status'] ?? "placed"));
 
-    <br><br>
-    <a href="index1.php">Continue Shopping</a>
+// fix replacement
+if(strpos($status,'approved') !== false){
+    $status = "delivered";
+}
+
+// status mapping
+$currentStatus = "";
+
+if($status == "placed"){
+    $currentStatus = "Placed";
+}
+elseif($status == "shipped"){
+    $currentStatus = "Shipped";
+}
+elseif($status == "out for delivery"){
+    $currentStatus = "Out for Delivery";
+}
+elseif($status == "delivered"){
+    $currentStatus = "Delivered";
+}
+
+// steps
+$steps = ["Placed","Shipped","Out for Delivery","Delivered"];
+
+// dates
+$dates = [
+    "Placed" => $order['created_at'] ?? '',
+    "Shipped" => $order['shipped_at'] ?? '',
+    "Out for Delivery" => $order['out_for_delivery_at'] ?? '',
+    "Delivered" => $order['delivered_at'] ?? ''
+];
+
+// current index
+$currentIndex = array_search($currentStatus, $steps);
+if($currentIndex === false) $currentIndex = 0;
+?>
+<!-- POPUP -->
+<div id="trackingModal" class="modal">
+<div class="modal-content">
+
+<span class="close-btn" onclick="closeTracking()">&times;</span>
+
+<h3>📦 Order Tracking</h3>
+
+<?php if($status!="delivered"): ?>
+<p>Expected Delivery: <strong><?php echo $expectedDate; ?></strong></p>
+<?php else: ?>
+<p style="color:green;font-weight:bold;">✔ Delivered Successfully</p>
+<?php endif; ?>
+
+<div class="tracking-box">
+<?php
+foreach($steps as $i=>$step){
+$active=$i<=$currentIndex;
+
+echo "<div class='step ".($active?'active':'')."'>
+<div class='circle'>".($active?'✔':$i+1)."</div>
+<div class='label'><strong>$step</strong><br>";
+
+if(!empty($dates[$step])){
+echo "<small>".date("d M, h:i A",strtotime($dates[$step]))."</small>";
+}
+
+echo "</div></div>";
+}
+?>
+</div>
+
+</div>
+</div>
+
+<div class="payment-box">
+<h3>Payment Method: <?php echo $order['payment_method'] ?? 'N/A'; ?></h3>
+</div>
+
+<a href="index1.php" class="btn">Continue Shopping</a>
+
 </main>
 
-<?php include("includes/footer.html"); ?>
+<script>
+function openTracking(){
+document.getElementById("trackingModal").style.display="block";
+}
+function closeTracking(){
+document.getElementById("trackingModal").style.display="none";
+}
+window.onclick=function(e){
+let m=document.getElementById("trackingModal");
+if(e.target==m){m.style.display="none";}
+}
+</script>
 
 </body>
 </html>

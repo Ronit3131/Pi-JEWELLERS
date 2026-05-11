@@ -108,14 +108,13 @@ if (typeof jQuery !== 'undefined') {
             submitHandler: function (form) {
                 // Hide errors if any
                 $("#globalFormErrors").slideUp(300);
-                alert("✅ Registration Successful! (Frontend Only)");
-                return false;
+                form.submit();
             }
         });
     });
 } else {
     // ❌ Fallback: Basic JS validation if jQuery fails
-    document.getElementById('signupForm').addEventListener('submit', function(e) {
+    document.getElementById('signupForm').addEventListener('submit', function (e) {
         e.preventDefault();
         const errorContainer = document.getElementById('globalFormErrors');
         errorContainer.innerHTML = '';
@@ -148,7 +147,7 @@ if (typeof jQuery !== 'undefined') {
             errorContainer.style.display = 'block';
             errorContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
-            alert("✅ Basic validation passed!");
+            e.target.submit();
         }
     });
 }
